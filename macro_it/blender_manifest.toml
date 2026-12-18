@@ -1,0 +1,23 @@
+schema_version = "1.0.0"
+
+id = "macro_it"
+version = "1.0.0"
+name = "MacroIt!"
+tagline = "A simple extension to set macros for operations"
+maintainer = "reeeeemo"
+type = "add-on"
+
+# TODO: link to documentation, support (public bug tracker), source files, etc.
+# website = "https://extensions.blender.org/add-ons/my-example-package/"
+# support = "https://projects.blender.org/user/my-example-package/issues"
+
+tags = ["User Interface"]
+
+blender_version_min = "4.2.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+copyright = [
+  "2026 Robert Oxley",
+]
