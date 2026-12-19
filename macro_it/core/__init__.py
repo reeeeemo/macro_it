@@ -4,8 +4,9 @@ from .properties import MACROIT_PG_operator, MACROIT_PG_macro, MACROIT_PG_bindin
 from .operators import (
     MACROIT_OT_add_macro, MACROIT_OT_add_operator, MACROIT_OT_move_operator, 
     MACROIT_OT_remove_macro, MACROIT_OT_remove_operator, MACROIT_OT_set_keybind,
-    unregister_macro, registered_macros
+    unregister_macro, registered_macros, register_macro
 )
+from .storage import load_macros_json
 
 properties = (
     MACROIT_PG_operator,
@@ -56,6 +57,21 @@ def register():
     bpy.app.handlers.load_post.append(refresh_operators)
     refresh_operators()
 
+    bpy.app.handlers.load_post.append(load_macros)
+    load_macros()
+
+@persistent
+def load_macros(_filepath=None):
+    wm = bpy.context.window_manager
+    wm.macro_macros.clear()
+
+    all_macros = load_macros_json()
+    for m in all_macros:
+        item = wm.macro_macros.add()
+        item.from_dict(m)
+        if item.identifier not in registered_macros:
+            register_macro(wm, item)
+
 @persistent
 def refresh_operators(_filepath=None):
     wm = bpy.context.window_manager
@@ -72,6 +88,7 @@ def refresh_operators(_filepath=None):
 
 def unregister():
     bpy.app.handlers.load_post.remove(refresh_operators)
+    bpy.app.handlers.load_post.remove(load_macros)
 
     wm = bpy.context.window_manager
     for _id in list(registered_macros):

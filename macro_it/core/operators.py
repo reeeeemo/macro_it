@@ -2,6 +2,7 @@
 
 import bpy  # type: ignore
 from uuid import uuid4
+from .storage import save_macros_json
 
 registered_macros = {}
 
@@ -19,8 +20,37 @@ def remove_macro(wm, index):
 
     unregister_macro(item.identifier)
     wm.macro_macros.remove(index)
+    save_macros_json(wm)
 
     return {"FINISHED"}
+
+def register_macro(wm, item):
+    macro = type(
+        f"MACROIT_OT_{item.identifier}",
+        (bpy.types.Macro,),
+        {
+            "bl_idname": f"macroit.{item.identifier}",
+            "bl_label": item.name
+        }
+    )
+    bpy.utils.register_class(macro)
+
+    for op in item.operators:
+        cat, opname = op.operator_id.split(".")
+        operator = getattr(getattr(bpy.ops, cat), opname)
+        macro.define(operator.idname())
+
+    km = wm.keyconfigs.addon.keymaps.new(name="3D View", space_type="VIEW_3D")
+    kmi = km.keymap_items.new(
+        macro.bl_idname,
+        type=item.binding.key,
+        value="PRESS",
+        ctrl=item.binding.ctrl,
+        shift=item.binding.shift,
+        alt=item.binding.alt,
+        oskey=item.binding.oskey
+    )
+    registered_macros[item.identifier] = (macro, km, kmi)
 
 class MACROIT_OT_add_operator(bpy.types.Operator):
     bl_idname = "macroit.add_operator"
@@ -90,14 +120,6 @@ class MACROIT_OT_add_macro(bpy.types.Operator):
         ### add all other information about item ###
         item.name = wm.temp_macro.name
         item.identifier = f"macro_{uuid4().hex}"
-        macro = type(
-            f"MACROIT_OT_{item.identifier}",
-            (bpy.types.Macro,),
-            {
-                "bl_idname": f"macroit.{item.identifier}",
-                "bl_label": item.name
-            }
-        )
         source = wm.temp_macro.binding
         item.binding.key = source.key
         item.binding.ctrl = source.ctrl
@@ -105,24 +127,8 @@ class MACROIT_OT_add_macro(bpy.types.Operator):
         item.binding.alt = source.alt
         item.binding.oskey = source.oskey
 
-        bpy.utils.register_class(macro)
-
-        for op in item.operators:
-            cat, opname = op.operator_id.split(".")
-            operator = getattr(getattr(bpy.ops, cat), opname)
-            macro.define(operator.idname())
-
-        km = wm.keyconfigs.addon.keymaps.new(name="3D View", space_type="VIEW_3D")
-        kmi = km.keymap_items.new(
-            macro.bl_idname,
-            type=item.binding.key,
-            value="PRESS",
-            ctrl=item.binding.ctrl,
-            shift=item.binding.shift,
-            alt=item.binding.alt,
-            oskey=item.binding.oskey
-        )
-        registered_macros[item.identifier] = (macro, km, kmi)
+        register_macro(wm, item)
+        save_macros_json(wm)
 
         return {"FINISHED"}
 
