@@ -36,7 +36,7 @@ class MACROIT_UL_macros(MACROIT_UL):
     """UList of current macros. TODO: Will change at some point to include key as well."""
     def draw_item(self, ctx, layout, data, item, icon, active_data, active_propname, idx):
         row = layout.row(align=True)
-        row.label(text=item.name, icon="TOOL_SETTINGS")
+        row.label(text=f"{item.binding.display_name()}: {item.name}", icon="TOOL_SETTINGS")
 
         op = row.operator(
             "macroit.remove_macro",

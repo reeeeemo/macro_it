@@ -29,6 +29,10 @@ collection_properties = [
     ("macro_macros", MACROIT_PG_macro)
 ]
 
+excluded_categories = {
+    "macroit"
+}
+
 def macro_CP_factory(attr_name, type=MACROIT_PG_operator):
     setattr(
         bpy.types.WindowManager, 
@@ -78,6 +82,8 @@ def refresh_operators(_filepath=None):
     wm.macro_operators.clear()
 
     for category in dir(bpy.ops):
+        if category in excluded_categories:
+            continue
         module = getattr(bpy.ops, category)
 
         for name in dir(module):
@@ -92,7 +98,7 @@ def unregister():
 
     wm = bpy.context.window_manager
     for _id in list(registered_macros):
-        unregister_macro(wm, _id)
+        unregister_macro(_id)
 
     for attr, _ in collection_properties:
         delattr(bpy.types.WindowManager, attr)

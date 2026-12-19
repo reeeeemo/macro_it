@@ -3,11 +3,11 @@ from .storage import save_macros_json
 
 registered_macros = {}
 
-def unregister_macro(wm, id):
+def unregister_macro(id):
     macro = registered_macros.pop(id, None)
     if macro is None:
         return
-    kc = wm.keyconfigs.addon
+    kc = bpy.context.window_manager.keyconfigs.addon
     if kc is not None:
         km = kc.keymaps.get("3D View")
         if km is not None:
