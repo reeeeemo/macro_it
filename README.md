@@ -1,6 +1,6 @@
 # MacroIt!
 
-This is a small extension for Blender (v4.2.0 -> v5.3.1) that allows a user to define custom keyboard commands (macros) for an operator or a sequence of operators.
+This is a small extension for Blender (v4.2.23 -> v5.3.1) that allows a user to define custom keyboard commands (macros) for an operator or a sequence of operators.
 
 ## How to Create/Remove Macros
 Press "N" while hovering over the 3D Viewport to open the sidebar, then navigate to the **MacroIt** tab to find every operation searchable (case-insensitive), the current sequence of operations, and current macros.
