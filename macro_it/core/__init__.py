@@ -3,9 +3,9 @@ from bpy.app.handlers import persistent  # type: ignore
 from .properties import MACROIT_PG_operator, MACROIT_PG_macro, MACROIT_PG_binding
 from .operators import (
     MACROIT_OT_add_macro, MACROIT_OT_add_operator, MACROIT_OT_move_operator, 
-    MACROIT_OT_remove_macro, MACROIT_OT_remove_operator, MACROIT_OT_set_keybind,
-    unregister_macro, registered_macros, register_macro
+    MACROIT_OT_remove_macro, MACROIT_OT_remove_operator, MACROIT_OT_set_keybind
 )
+from .registers import register_macro, unregister_macro, registered_macros
 from .storage import load_macros_json
 
 properties = (
@@ -92,7 +92,7 @@ def unregister():
 
     wm = bpy.context.window_manager
     for _id in list(registered_macros):
-        unregister_macro(_id)
+        unregister_macro(wm, _id)
 
     for attr, _ in collection_properties:
         delattr(bpy.types.WindowManager, attr)

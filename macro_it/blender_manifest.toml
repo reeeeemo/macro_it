@@ -3,7 +3,7 @@ schema_version = "1.0.0"
 id = "macro_it"
 version = "1.0.0"
 name = "MacroIt!"
-tagline = "A simple extension to set macros for operations"
+tagline = "Create custom operator sequences and assign keyboard shortcuts"
 maintainer = "reeeeemo"
 type = "add-on"
 
@@ -21,3 +21,6 @@ license = [
 copyright = [
   "2026 Robert Oxley",
 ]
+
+[permissions]
+files = "Save and load user-defined macro configurations"
