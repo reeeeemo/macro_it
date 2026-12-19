@@ -1,13 +1,16 @@
 import bpy  # type: ignore
 from bpy.app.handlers import persistent  # type: ignore
-from .properties import MACROIT_PG_operator
+from .properties import MACROIT_PG_operator, MACROIT_PG_macro, MACROIT_PG_binding
 from .operators import (
     MACROIT_OT_add_macro, MACROIT_OT_add_operator, MACROIT_OT_move_operator, 
-    MACROIT_OT_remove_macro, MACROIT_OT_remove_operator
+    MACROIT_OT_remove_macro, MACROIT_OT_remove_operator, MACROIT_OT_set_keybind,
+    unregister_macro, registered_macros
 )
 
 properties = (
     MACROIT_PG_operator,
+    MACROIT_PG_binding,
+    MACROIT_PG_macro,
 )
 
 operators = (
@@ -16,9 +19,14 @@ operators = (
     MACROIT_OT_remove_macro,
     MACROIT_OT_remove_operator,
     MACROIT_OT_move_operator,
+    MACROIT_OT_set_keybind,
 )
 
-collection_properties = ["macro_operators", "macro_curops", "macro_macros"]
+collection_properties = [
+    ("macro_operators", MACROIT_PG_operator), 
+    ("macro_curops", MACROIT_PG_operator), 
+    ("macro_macros", MACROIT_PG_macro)
+]
 
 def macro_CP_factory(attr_name, type=MACROIT_PG_operator):
     setattr(
@@ -38,12 +46,11 @@ def register():
         bpy.utils.register_class(cls)
 
     ### init operators, cur ops to bind, & cur macros ###
-    for attr in collection_properties:
-        macro_CP_factory(attr)
+    for attr, typ in collection_properties:
+        macro_CP_factory(attr, typ)
 
-    bpy.types.WindowManager.macro_name = bpy.props.StringProperty(
-        name="Macro Name",
-        default=""
+    bpy.types.WindowManager.temp_macro = bpy.props.PointerProperty(
+        type=MACROIT_PG_macro
     )
 
     bpy.app.handlers.load_post.append(refresh_operators)
@@ -60,17 +67,21 @@ def refresh_operators(_filepath=None):
         for name in dir(module):
             operator = getattr(module, name)
             op_obj = wm.macro_operators.add()
-            op_obj.name = operator.get_rna_type().name
+            op_obj.name = f"{category.title()}: {operator.get_rna_type().name}"
             op_obj.operator_id = operator.idname_py()
 
 def unregister():
     bpy.app.handlers.load_post.remove(refresh_operators)
 
-    for attr in collection_properties:
+    wm = bpy.context.window_manager
+    for _id in list(registered_macros):
+        unregister_macro(_id)
+
+    for attr, _ in collection_properties:
         delattr(bpy.types.WindowManager, attr)
         delattr(bpy.types.WindowManager, f"{attr}_index")
 
-    del bpy.types.WindowManager.macro_name
+    del bpy.types.WindowManager.temp_macro
 
     for cls in reversed(properties + operators):
         bpy.utils.unregister_class(cls)

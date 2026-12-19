@@ -94,22 +94,9 @@ class MACROIT_PT_main(bpy.types.Panel):
         # button to get keybinding and then bind
 
         row = layout.row()
-        row.prop(wm, "macro_name", text="Name")
-        row.operator("macroit.set_keybind", text="----")
+        row.prop(wm.temp_macro, "name", text="Name")
+        row.operator("macroit.set_keybind", text=wm.temp_macro.binding.display_name())
         row.operator("macroit.add_macro", text="", icon="ADD")
-        kc = wm.keyconfigs.addon
-        km = kc.keymaps.new(
-            name="Mesh",
-            space_type="EMPTY"
-        )
-        kmi = km.keymap_items.new(
-            "mesh.loopcut_slide",
-            type="F",
-            value="PRESS",
-            ctrl=True
-        )
-        layout.prop(kmi, "type", text="", full_event=True)
-
 
         layout.label(text="Current Macros", icon="KEYINGSET")
         layout.template_list(
